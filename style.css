@@ -1,0 +1,523 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0d1117;
+  color: #f0f6fc;
+  line-height: 1.6;
+}
+
+/* 로그인 전용 화면 */
+.auth-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-card h1 {
+  font-size: 1.6rem;
+}
+
+.auth-desc {
+  color: #8b949e;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13, 17, 23, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nav-wrap,
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.nav-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  gap: 12px;
+}
+
+.logo {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #8b949e;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+nav a:hover {
+  color: #fff;
+}
+
+.user-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.16);
+  color: #a5b4fc;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.btn-admin {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-admin:hover {
+  background: rgba(245, 158, 11, 0.24);
+}
+
+.btn-logout {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #f0f6fc;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero {
+  text-align: center;
+  padding: 40px 0 28px;
+}
+
+.tag {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.16);
+  color: #a5b4fc;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.hero .tag {
+  align-self: center;
+}
+
+.hero h1 {
+  font-size: 2.1rem;
+  margin-bottom: 8px;
+}
+
+.hero p,
+.status-text {
+  color: #8b949e;
+  font-size: 0.9rem;
+}
+
+.section-title {
+  font-size: 1.3rem;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.card,
+.board-form,
+.post-row-card,
+.detail-card,
+.comments-box,
+.stat-card,
+.admin-panel {
+  background: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: contain;
+  display: block;
+  background: #0d1117;
+}
+
+.card-body,
+.board-form,
+.detail-card,
+.comments-box,
+.stat-card,
+.admin-panel {
+  padding: 18px;
+}
+
+.card-badge {
+  color: #818cf8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.board-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.writer-info {
+  font-size: 0.9rem;
+  color: #a5b4fc;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0d1117;
+  color: #f0f6fc;
+  font-size: 0.94rem;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-sub {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #6366f1;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #4f46e5;
+}
+
+.btn-sub {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f0f6fc;
+}
+
+.btn-sub:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* 콤팩트한 게시글 목록 카드 */
+.board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.post-row-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.post-row-card:hover {
+  border-color: rgba(165, 180, 252, 0.45);
+  transform: translateY(-1px);
+}
+
+.post-row-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.post-row-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+.post-row-meta {
+  font-size: 0.8rem;
+  color: #8b949e;
+}
+
+.post-row-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #0d1117;
+}
+
+.post-row-badge {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(99, 102, 241, 0.16);
+  color: #a5b4fc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* 상세 화면 및 댓글 */
+.detail-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.detail-card {
+  margin-bottom: 18px;
+}
+
+.detail-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+}
+
+.post-meta {
+  color: #8b949e;
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+}
+
+.detail-img,
+.detail-video {
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  display: block;
+  background: #0d1117;
+}
+
+.post-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #d0d7de;
+}
+
+.del-btn {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.comments-title {
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.comment-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.comment-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.comment-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.comment-author {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+.comment-date {
+  font-size: 0.76rem;
+  color: #8b949e;
+  margin-left: 6px;
+}
+
+.comment-body {
+  font-size: 0.92rem;
+  color: #e6edf3;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 관리자 전용 페이지 */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.8rem;
+  color: #8b949e;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  color: #ffffff;
+}
+
+.admin-panel {
+  margin-bottom: 18px;
+}
+
+.admin-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-panel-head h3 {
+  font-size: 1.05rem;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.admin-row-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-row-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f0f6fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-row-sub {
+  font-size: 0.78rem;
+  color: #8b949e;
+}
+
+.admin-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hidden {
+  display: none !important;
+}

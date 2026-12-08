@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOTOSA523</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- 1. 로그인 전 전용 화면 -->
+  <section id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <span class="tag">TOTOSA 523</span>
+      <h1>로그인 후 입장</h1>
+      <p class="auth-desc">
+        커뮤니티 게시물과 갤러리를 보려면 로그인 또는 회원가입을 진행해 주세요.
+      </p>
+
+      <input type="text" id="usernameInput" placeholder="유저 이름 (회원가입 시 필수, 예: 김태훈)" />
+      <input type="email" id="emailInput" placeholder="이메일 주소" />
+      <input type="password" id="passwordInput" placeholder="비밀번호 (6자 이상)" />
+
+      <div class="btn-row">
+        <button type="button" id="loginBtn" class="btn-primary">로그인</button>
+        <button type="button" id="signupBtn" class="btn-sub">회원가입</button>
+      </div>
+      <p id="authStatus" class="status-text"></p>
+    </div>
+  </section>
+
+  <!-- 2. 로그인 후 메인 커뮤니티 화면 -->
+  <div id="communityMain" class="hidden">
+    <header>
+      <div class="nav-wrap">
+        <a href="#top" id="logoHomeLink" class="logo">TOTOSA523</a>
+        <nav>
+          <a href="#top" id="navHomeLink">홈</a>
+          <a href="#gallery" id="navGalleryLink">갤러리</a>
+          <a href="#board" id="navBoardLink">게시판</a>
+          <button type="button" id="navAdminBtn" class="btn-admin hidden">관리자</button>
+          <span id="navUserBadge" class="user-badge">유저</span>
+          <button type="button" id="logoutBtn" class="btn-logout">로그아웃</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <span class="tag">TOTOSA 523</span>
+        <h1>TOTOSA523 커뮤니티</h1>
+        <p>로그인한 유저 이름으로 글, 사진, 동영상을 공유하는 공간입니다.</p>
+      </section>
+
+      <section id="gallery">
+        <h2 class="section-title">고정 갤러리</h2>
+        <div class="grid">
+          <article class="card">
+            <img src="https://i.pinimg.com/1200x/9d/4b/01/9d4b019458fe46255ed9ed75da82de9d.jpg" alt="갤러리 샘플" />
+            <div class="card-body">
+              <div class="card-badge">01 · ARCHIVE</div>
+              <h2>고정 카드 예시</h2>
+              <p>코드에 직접 적어 둔 카드라 모든 회원에게 항상 보입니다.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="board" class="board-section">
+        <!-- 게시판 목록 및 글쓰기 뷰 -->
+        <div id="boardListSection">
+          <h2 class="section-title">공용 게시판</h2>
+          <form id="boardForm" class="board-form">
+            <div class="writer-info">작성자: <strong id="currentAuthorName"></strong></div>
+            <input type="text" id="titleInput" placeholder="제목을 입력하세요" required />
+            <textarea id="contentInput" placeholder="내용을 입력하세요" required></textarea>
+            <input type="file" id="imageInput" accept="image/*,video/*" />
+            <button type="submit" id="submitPostBtn" class="btn-primary">글 올리기</button>
+            <p id="statusText" class="status-text"></p>
+          </form>
+
+          <div id="boardList" class="board-list"></div>
+        </div>
+
+        <!-- 게시물 클릭 시 전환되는 상세 + 댓글 뷰 -->
+        <div id="postDetailSection" class="hidden">
+          <div class="detail-topbar">
+            <button type="button" id="backToListBtn" class="btn-sub">← 목록으로 돌아가기</button>
+            <div id="detailActions"></div>
+          </div>
+
+          <article id="detailPostCard" class="detail-card"></article>
+
+          <div class="comments-box">
+            <h3 class="comments-title">댓글 (<span id="commentCount">0</span>)</h3>
+            <form id="commentForm" class="comment-form">
+              <input type="text" id="commentInput" placeholder="댓글을 입력하세요..." required />
+              <button type="submit" id="submitCommentBtn" class="btn-primary">댓글 등록</button>
+            </form>
+            <p id="commentStatus" class="status-text"></p>
+            <div id="commentList" class="comment-list"></div>
+          </div>
+        </div>
+
+        <!-- 관리자 전용 페이지 -->
+        <div id="adminSection" class="hidden">
+          <div class="detail-topbar">
+            <div>
+              <span class="tag">ADMIN CONSOLE</span>
+              <h2 class="section-title" style="margin-top: 6px; margin-bottom: 0;">관리자 전용 페이지</h2>
+            </div>
+            <button type="button" id="adminBackToBoardBtn" class="btn-sub">← 게시판으로 돌아가기</button>
+          </div>
+
+          <div class="admin-stats">
+            <div class="stat-card">
+              <span class="stat-label">전체 게시글</span>
+              <strong id="adminPostCount" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">전체 댓글</span>
+              <strong id="adminCommentCount" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">미디어 첨부 글</span>
+              <strong id="adminMediaCount" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head">
+              <h3>전체 게시글 관리</h3>
+              <button type="button" id="refreshAdminBtn" class="btn-sub">새로고침</button>
+            </div>
+            <p id="adminStatus" class="status-text"></p>
+            <div id="adminPostList" class="admin-list"></div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head">
+              <h3>최근 댓글 관리</h3>
+            </div>
+            <div id="adminCommentList" class="admin-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
