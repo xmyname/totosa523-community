@@ -6,10 +6,16 @@ const ADMIN_EMAILS = [
   "hltlymanyt@gmail.com"
 ];
 
+// 게임 커뮤니티 열람에 필요한 최소 포인트
+const GAME_REQUIRED_POINTS = 10;
+const POST_REWARD_POINTS = 0;
+const COMMENT_REWARD_POINTS = 0;
+
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const authGate = document.getElementById("authGate");
 const communityMain = document.getElementById("communityMain");
+const navPointBadge = document.getElementById("navPointBadge");
 const navUserBadge = document.getElementById("navUserBadge");
 const navAdminBtn = document.getElementById("navAdminBtn");
 const logoutBtn = document.getElementById("logoutBtn");
@@ -31,11 +37,19 @@ const adminSection = document.getElementById("adminSection");
 const backToListBtn = document.getElementById("backToListBtn");
 const adminBackToBoardBtn = document.getElementById("adminBackToBoardBtn");
 const refreshAdminBtn = document.getElementById("refreshAdminBtn");
+const refreshPointsBtn = document.getElementById("refreshPointsBtn");
 
 const tabGeneralBtn = document.getElementById("tabGeneralBtn");
 const tabGameBtn = document.getElementById("tabGameBtn");
 const boardSectionTitle = document.getElementById("boardSectionTitle");
 const currentBoardLabel = document.getElementById("currentBoardLabel");
+const formPointText = document.getElementById("formPointText");
+
+const gamePointLockBox = document.getElementById("gamePointLockBox");
+const gameLockMessage = document.getElementById("gameLockMessage");
+const lockCurrentPoints = document.getElementById("lockCurrentPoints");
+const goGeneralFromLockBtn = document.getElementById("goGeneralFromLockBtn");
+const boardContentArea = document.getElementById("boardContentArea");
 
 const detailActions = document.getElementById("detailActions");
 const detailPostCard = document.getElementById("detailPostCard");
@@ -59,6 +73,8 @@ const boardList = document.getElementById("boardList");
 const adminPostCount = document.getElementById("adminPostCount");
 const adminCommentCount = document.getElementById("adminCommentCount");
 const adminMediaCount = document.getElementById("adminMediaCount");
+const adminPointStatus = document.getElementById("adminPointStatus");
+const adminPointList = document.getElementById("adminPointList");
 const adminStatus = document.getElementById("adminStatus");
 const adminPostList = document.getElementById("adminPostList");
 const adminCommentList = document.getElementById("adminCommentList");
@@ -67,9 +83,91 @@ let currentUser = null;
 let currentPostId = null;
 let currentView = "list"; // "list" | "detail" | "admin"
 let currentBoardType = "general"; // "general" | "game"
+let currentUserPoints = 0;
 
 function getBoardLabel(type) {
-  return type === "game" ? "성인 커뮤니티" : "일반 커뮤니티";
+  return type === "game" ? "게임 커뮤니티" : "일반 커뮤니티";
+}
+
+function isAdminUser(user = currentUser) {
+  const email = (user?.email || "").trim().toLowerCase();
+  return Boolean(email && ADMIN_EMAILS.includes(email));
+}
+
+function canViewGameCommunity() {
+  return isAdminUser() || currentUserPoints >= GAME_REQUIRED_POINTS;
+}
+
+function updatePointUI() {
+  const label = isAdminUser() ? `${currentUserPoints} P (무제한 열람)` : `${currentUserPoints} P`;
+  navPointBadge.textContent = label;
+  formPointText.textContent = label;
+  lockCurrentPoints.textContent = `${currentUserPoints} P`;
+  gameLockMessage.innerHTML = `게임 커뮤니티 열람에는 <strong>${GAME_REQUIRED_POINTS} 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong>${currentUserPoints} P</strong>`;
+  tabGameBtn.textContent = canViewGameCommunity() ? "게임 커뮤니티" : `게임 커뮤니티 🔒 (${GAME_REQUIRED_POINTS}P)`;
+}
+
+async function ensureAndLoadUserPoints(user) {
+  if (!user) {
+    currentUserPoints = 0;
+    updatePointUI();
+    return;
+  }
+
+  const { data, error } = await sb
+    .from("user_points")
+    .select("points")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!error && data) {
+    currentUserPoints = Number(data.points) || 0;
+    updatePointUI();
+    return;
+  }
+
+  // 최초 로그인 시 0포인트 행 생성
+  const { data: inserted } = await sb
+    .from("user_points")
+    .upsert({
+      user_id: user.id,
+      username: getDisplayName(user),
+      points: 0,
+      updated_at: new Date().toISOString()
+    })
+    .select("points")
+    .single();
+
+  currentUserPoints = Number(inserted?.points) || 0;
+  updatePointUI();
+}
+
+async function addPointsToUser(userId, username, delta) {
+  if (!userId || !delta) return;
+
+  const { data: existing } = await sb
+    .from("user_points")
+    .select("points")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  const nextPoints = Math.max(0, (Number(existing?.points) || 0) + delta);
+
+  const { error } = await sb
+    .from("user_points")
+    .upsert({
+      user_id: userId,
+      username: username || "유저",
+      points: nextPoints,
+      updated_at: new Date().toISOString()
+    });
+
+  if (error) throw error;
+
+  if (currentUser && currentUser.id === userId) {
+    currentUserPoints = nextPoints;
+    updatePointUI();
+  }
 }
 
 function setActiveBoardTab(type) {
@@ -80,6 +178,15 @@ function setActiveBoardTab(type) {
   tabGameBtn.classList.toggle("active", isGame);
   boardSectionTitle.textContent = getBoardLabel(type);
   currentBoardLabel.textContent = getBoardLabel(type);
+
+  if (isGame && !canViewGameCommunity()) {
+    gamePointLockBox.classList.remove("hidden");
+    boardContentArea.classList.add("hidden");
+    return;
+  }
+
+  gamePointLockBox.classList.add("hidden");
+  boardContentArea.classList.remove("hidden");
   loadPosts();
 }
 
@@ -91,10 +198,9 @@ tabGameBtn.addEventListener("click", () => {
   setActiveBoardTab("game");
 });
 
-function isAdminUser(user = currentUser) {
-  const email = (user?.email || "").trim().toLowerCase();
-  return Boolean(email && ADMIN_EMAILS.includes(email));
-}
+goGeneralFromLockBtn.addEventListener("click", () => {
+  setActiveBoardTab("general");
+});
 
 function getDisplayName(user) {
   if (!user) return "";
@@ -126,7 +232,7 @@ function showBoardListView() {
   postDetailSection.classList.add("hidden");
   adminSection.classList.add("hidden");
   boardListSection.classList.remove("hidden");
-  loadPosts();
+  setActiveBoardTab(currentBoardType);
 }
 
 window.openAdminPage = async function () {
@@ -140,7 +246,7 @@ window.openAdminPage = async function () {
   postDetailSection.classList.add("hidden");
   adminSection.classList.remove("hidden");
   document.getElementById("board").scrollIntoView({ behavior: "smooth" });
-  await loadAdminDashboard();
+  await Promise.all([loadAdminDashboard(), loadAdminPoints()]);
 };
 
 navAdminBtn.addEventListener("click", () => {
@@ -158,6 +264,12 @@ refreshAdminBtn.addEventListener("click", () => {
   }
 });
 
+refreshPointsBtn.addEventListener("click", () => {
+  if (isAdminUser()) {
+    loadAdminPoints();
+  }
+});
+
 [logoHomeLink, navHomeLink, navGalleryLink, navBoardLink].forEach((el) => {
   if (!el) return;
   el.addEventListener("click", () => {
@@ -172,7 +284,7 @@ backToListBtn.addEventListener("click", () => {
   document.getElementById("board").scrollIntoView({ behavior: "smooth" });
 });
 
-function updateAuthUI(user) {
+async function updateAuthUI(user) {
   currentUser = user;
   if (user) {
     const name = getDisplayName(user);
@@ -182,6 +294,8 @@ function updateAuthUI(user) {
     navAdminBtn.classList.toggle("hidden", !admin);
     authGate.classList.add("hidden");
     communityMain.classList.remove("hidden");
+
+    await ensureAndLoadUserPoints(user);
 
     if (currentView === "admin" && admin) {
       window.openAdminPage();
@@ -193,6 +307,9 @@ function updateAuthUI(user) {
   } else {
     currentPostId = null;
     currentView = "list";
+    currentBoardType = "general";
+    currentUserPoints = 0;
+    updatePointUI();
     navAdminBtn.classList.add("hidden");
     navUserBadge.textContent = "유저";
     currentAuthorName.textContent = "";
@@ -202,15 +319,16 @@ function updateAuthUI(user) {
     commentList.innerHTML = "";
     adminPostList.innerHTML = "";
     adminCommentList.innerHTML = "";
+    adminPointList.innerHTML = "";
   }
 }
 
 async function initAuth() {
   const { data: { session } } = await sb.auth.getSession();
-  updateAuthUI(session?.user || null);
+  await updateAuthUI(session?.user || null);
 
-  sb.auth.onAuthStateChange((_event, session) => {
-    updateAuthUI(session?.user || null);
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    await updateAuthUI(session?.user || null);
   });
 }
 
@@ -293,6 +411,11 @@ async function uploadMedia(file) {
 
 async function loadPosts() {
   if (!currentUser) return;
+  if (currentBoardType === "game" && !canViewGameCommunity()) {
+    gamePointLockBox.classList.remove("hidden");
+    boardContentArea.classList.add("hidden");
+    return;
+  }
 
   const { data: posts, error } = await sb
     .from("posts")
@@ -337,16 +460,6 @@ async function loadPosts() {
 
 window.openPostDetail = async function (postId) {
   if (!currentUser) return;
-  currentView = "detail";
-  currentPostId = postId;
-
-  boardListSection.classList.add("hidden");
-  adminSection.classList.add("hidden");
-  postDetailSection.classList.remove("hidden");
-  detailPostCard.innerHTML = `<p class="status-text">게시물을 불러오는 중...</p>`;
-  detailActions.innerHTML = "";
-  commentList.innerHTML = "";
-  commentStatus.textContent = "";
 
   const { data: post, error } = await sb
     .from("posts")
@@ -355,9 +468,25 @@ window.openPostDetail = async function (postId) {
     .single();
 
   if (error || !post) {
-    detailPostCard.innerHTML = `<p class="status-text">게시물을 찾을 수 없습니다.</p>`;
+    alert("게시물을 찾을 수 없습니다.");
     return;
   }
+
+  if ((post.board_type || "general") === "game" && !canViewGameCommunity()) {
+    alert(`게임 커뮤니티 게시글 열람에는 ${GAME_REQUIRED_POINTS} 포인트가 필요합니다.`);
+    setActiveBoardTab("game");
+    return;
+  }
+
+  currentView = "detail";
+  currentPostId = postId;
+
+  boardListSection.classList.add("hidden");
+  adminSection.classList.add("hidden");
+  postDetailSection.classList.remove("hidden");
+  detailActions.innerHTML = "";
+  commentList.innerHTML = "";
+  commentStatus.textContent = "";
 
   const dateStr = new Date(post.created_at).toLocaleString("ko-KR");
   const canDelete = currentUser && (currentUser.id === post.user_id || isAdminUser());
@@ -455,6 +584,54 @@ window.deleteComment = async function (commentId) {
   }
 };
 
+async function loadAdminPoints() {
+  if (!currentUser || !isAdminUser()) return;
+  adminPointStatus.textContent = "회원 포인트 목록을 불러오는 중...";
+
+  const { data, error } = await sb
+    .from("user_points")
+    .select("*")
+    .order("points", { ascending: false });
+
+  if (error) {
+    adminPointStatus.textContent = "포인트 목록 불러오기 실패: " + error.message;
+    return;
+  }
+
+  adminPointStatus.textContent = "";
+  const rows = data || [];
+
+  if (rows.length === 0) {
+    adminPointList.innerHTML = `<p class="status-text">등록된 포인트 데이터가 없습니다.</p>`;
+    return;
+  }
+
+  adminPointList.innerHTML = rows
+    .map((row) => `
+      <div class="admin-row">
+        <div class="admin-row-info">
+          <div class="admin-row-title">${escapeHtml(row.username || row.user_id)} · <strong>${Number(row.points) || 0} P</strong></div>
+          <div class="admin-row-sub">ID: ${escapeHtml(row.user_id)}</div>
+        </div>
+        <div class="admin-row-actions">
+          <button type="button" class="btn-sub" onclick="adjustUserPoints('${row.user_id}', '${escapeHtml(row.username || "유저")}', 10)">+10P</button>
+          <button type="button" class="del-btn" onclick="adjustUserPoints('${row.user_id}', '${escapeHtml(row.username || "유저")}', -10)">-10P</button>
+        </div>
+      </div>
+    `)
+    .join("");
+}
+
+window.adjustUserPoints = async function (userId, username, delta) {
+  if (!isAdminUser()) return;
+  try {
+    await addPointsToUser(userId, username, delta);
+    await loadAdminPoints();
+  } catch (err) {
+    alert("포인트 변경 실패: " + err.message);
+  }
+};
+
 async function loadAdminDashboard() {
   if (!currentUser || !isAdminUser()) return;
 
@@ -539,17 +716,21 @@ commentForm.addEventListener("submit", async (e) => {
   commentStatus.textContent = "댓글 등록 중...";
 
   try {
+    const authorName = getDisplayName(currentUser);
     const { error } = await sb.from("comments").insert({
       post_id: currentPostId,
       user_id: currentUser.id,
-      author: getDisplayName(currentUser),
+      author: authorName,
       content
     });
 
     if (error) throw error;
 
+    await addPointsToUser(currentUser.id, authorName, COMMENT_REWARD_POINTS);
+
     commentInput.value = "";
-    commentStatus.textContent = "";
+    commentStatus.textContent = `댓글 등록 완료! (+${COMMENT_REWARD_POINTS} P)`;
+    setTimeout(() => (commentStatus.textContent = ""), 2000);
     await loadComments(currentPostId);
   } catch (err) {
     commentStatus.textContent = "댓글 오류: " + err.message;
@@ -577,9 +758,10 @@ boardForm.addEventListener("submit", async (e) => {
       imageUrl = await uploadMedia(file);
     }
 
+    const authorName = getDisplayName(currentUser);
     const { error } = await sb.from("posts").insert({
       user_id: currentUser.id,
-      author: getDisplayName(currentUser),
+      author: authorName,
       title,
       content,
       image_url: imageUrl,
@@ -588,10 +770,12 @@ boardForm.addEventListener("submit", async (e) => {
 
     if (error) throw error;
 
+    await addPointsToUser(currentUser.id, authorName, POST_REWARD_POINTS);
+
     titleInput.value = "";
     contentInput.value = "";
     imageInput.value = "";
-    statusText.textContent = "등록 완료!";
+    statusText.textContent = `등록 완료! (+${POST_REWARD_POINTS} P)`;
     setTimeout(() => (statusText.textContent = ""), 2000);
     await loadPosts();
   } catch (err) {
