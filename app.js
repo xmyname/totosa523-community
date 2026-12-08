@@ -6,7 +6,7 @@ const ADMIN_EMAILS = [
   "hltlymanyt@gmail.com"
 ];
 
-// 게임 커뮤니티 열람에 필요한 최소 포인트
+// 성인 커뮤니티 열람에 필요한 최소 포인트
 const GAME_REQUIRED_POINTS = 10;
 const POST_REWARD_POINTS = 0;
 const COMMENT_REWARD_POINTS = 0;
@@ -86,7 +86,7 @@ let currentBoardType = "general"; // "general" | "game"
 let currentUserPoints = 0;
 
 function getBoardLabel(type) {
-  return type === "game" ? "게임 커뮤니티" : "일반 커뮤니티";
+  return type === "game" ? "성인 커뮤니티" : "일반 커뮤니티";
 }
 
 function isAdminUser(user = currentUser) {
@@ -103,8 +103,8 @@ function updatePointUI() {
   navPointBadge.textContent = label;
   formPointText.textContent = label;
   lockCurrentPoints.textContent = `${currentUserPoints} P`;
-  gameLockMessage.innerHTML = `게임 커뮤니티 열람에는 <strong>${GAME_REQUIRED_POINTS} 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong>${currentUserPoints} P</strong>`;
-  tabGameBtn.textContent = canViewGameCommunity() ? "게임 커뮤니티" : `게임 커뮤니티 🔒 (${GAME_REQUIRED_POINTS}P)`;
+  gameLockMessage.innerHTML = `성인 커뮤니티 열람에는 <strong>${GAME_REQUIRED_POINTS} 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong>${currentUserPoints} P</strong>`;
+  tabGameBtn.textContent = canViewGameCommunity() ? "성인 커뮤니티" : `성인 커뮤니티 🔒 (${GAME_REQUIRED_POINTS}P)`;
 }
 
 async function ensureAndLoadUserPoints(user) {
@@ -473,7 +473,7 @@ window.openPostDetail = async function (postId) {
   }
 
   if ((post.board_type || "general") === "game" && !canViewGameCommunity()) {
-    alert(`게임 커뮤니티 게시글 열람에는 ${GAME_REQUIRED_POINTS} 포인트가 필요합니다.`);
+    alert(`성인 커뮤니티 게시글 열람에는 ${GAME_REQUIRED_POINTS} 포인트가 필요합니다.`);
     setActiveBoardTab("game");
     return;
   }
