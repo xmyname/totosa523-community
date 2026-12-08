@@ -32,6 +32,11 @@ const backToListBtn = document.getElementById("backToListBtn");
 const adminBackToBoardBtn = document.getElementById("adminBackToBoardBtn");
 const refreshAdminBtn = document.getElementById("refreshAdminBtn");
 
+const tabGeneralBtn = document.getElementById("tabGeneralBtn");
+const tabGameBtn = document.getElementById("tabGameBtn");
+const boardSectionTitle = document.getElementById("boardSectionTitle");
+const currentBoardLabel = document.getElementById("currentBoardLabel");
+
 const detailActions = document.getElementById("detailActions");
 const detailPostCard = document.getElementById("detailPostCard");
 
@@ -61,6 +66,30 @@ const adminCommentList = document.getElementById("adminCommentList");
 let currentUser = null;
 let currentPostId = null;
 let currentView = "list"; // "list" | "detail" | "admin"
+let currentBoardType = "general"; // "general" | "game"
+
+function getBoardLabel(type) {
+  return type === "game" ? "성인 커뮤니티" : "일반 커뮤니티";
+}
+
+function setActiveBoardTab(type) {
+  currentBoardType = type;
+  const isGame = type === "game";
+
+  tabGeneralBtn.classList.toggle("active", !isGame);
+  tabGameBtn.classList.toggle("active", isGame);
+  boardSectionTitle.textContent = getBoardLabel(type);
+  currentBoardLabel.textContent = getBoardLabel(type);
+  loadPosts();
+}
+
+tabGeneralBtn.addEventListener("click", () => {
+  setActiveBoardTab("general");
+});
+
+tabGameBtn.addEventListener("click", () => {
+  setActiveBoardTab("game");
+});
 
 function isAdminUser(user = currentUser) {
   const email = (user?.email || "").trim().toLowerCase();
@@ -268,6 +297,7 @@ async function loadPosts() {
   const { data: posts, error } = await sb
     .from("posts")
     .select("*")
+    .eq("board_type", currentBoardType)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -332,6 +362,7 @@ window.openPostDetail = async function (postId) {
   const dateStr = new Date(post.created_at).toLocaleString("ko-KR");
   const canDelete = currentUser && (currentUser.id === post.user_id || isAdminUser());
   const hasVideo = isVideoUrl(post.image_url);
+  const boardBadge = getBoardLabel(post.board_type || "general");
 
   let mediaHtml = "";
   if (post.image_url) {
@@ -346,7 +377,7 @@ window.openPostDetail = async function (postId) {
 
   detailPostCard.innerHTML = `
     <h2>${escapeHtml(post.title)}</h2>
-    <div class="post-meta">작성자: <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(dateStr)}</div>
+    <div class="post-meta">${escapeHtml(boardBadge)} · 작성자: <strong>${escapeHtml(post.author)}</strong> · ${escapeHtml(dateStr)}</div>
     ${mediaHtml}
     <p class="post-content">${escapeHtml(post.content)}</p>
   `;
@@ -454,6 +485,7 @@ async function loadAdminDashboard() {
     adminPostList.innerHTML = posts
       .map((post) => {
         const dateStr = new Date(post.created_at).toLocaleString("ko-KR");
+        const boardBadge = getBoardLabel(post.board_type || "general");
         const mediaTag = post.image_url
           ? (isVideoUrl(post.image_url) ? " · 동영상" : " · 이미지")
           : "";
@@ -462,7 +494,7 @@ async function loadAdminDashboard() {
           <div class="admin-row">
             <div class="admin-row-info">
               <div class="admin-row-title">${escapeHtml(post.title)}</div>
-              <div class="admin-row-sub">작성자: ${escapeHtml(post.author)} · ${escapeHtml(dateStr)}${mediaTag}</div>
+              <div class="admin-row-sub">[${escapeHtml(boardBadge)}] 작성자: ${escapeHtml(post.author)} · ${escapeHtml(dateStr)}${mediaTag}</div>
             </div>
             <div class="admin-row-actions">
               <button type="button" class="btn-sub" onclick="openPostDetail('${post.id}')">보기</button>
@@ -550,7 +582,8 @@ boardForm.addEventListener("submit", async (e) => {
       author: getDisplayName(currentUser),
       title,
       content,
-      image_url: imageUrl
+      image_url: imageUrl,
+      board_type: currentBoardType
     });
 
     if (error) throw error;

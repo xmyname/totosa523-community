@@ -69,9 +69,17 @@
       <section id="board" class="board-section">
         <!-- 게시판 목록 및 글쓰기 뷰 -->
         <div id="boardListSection">
-          <h2 class="section-title">공용 게시판</h2>
+          <div class="board-tabs" role="tablist">
+            <button type="button" id="tabGeneralBtn" class="tab-btn active">일반 커뮤니티</button>
+            <button type="button" id="tabGameBtn" class="tab-btn">성인 커뮤니티</button>
+          </div>
+
+          <h2 id="boardSectionTitle" class="section-title">일반 커뮤니티</h2>
           <form id="boardForm" class="board-form">
-            <div class="writer-info">작성자: <strong id="currentAuthorName"></strong></div>
+            <div class="writer-info">
+              작성자: <strong id="currentAuthorName"></strong> ·
+              게시판: <strong id="currentBoardLabel">일반 커뮤니티</strong>
+            </div>
             <input type="text" id="titleInput" placeholder="제목을 입력하세요" required />
             <textarea id="contentInput" placeholder="내용을 입력하세요" required></textarea>
             <input type="file" id="imageInput" accept="image/*,video/*" />
