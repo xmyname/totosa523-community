@@ -39,6 +39,7 @@
           <a href="#gallery" id="navGalleryLink">갤러리</a>
           <a href="#board" id="navBoardLink">게시판</a>
           <button type="button" id="navAdminBtn" class="btn-admin hidden">관리자</button>
+          <span id="navPointBadge" class="point-badge">0 P</span>
           <span id="navUserBadge" class="user-badge">유저</span>
           <button type="button" id="logoutBtn" class="btn-logout">로그아웃</button>
         </nav>
@@ -71,23 +72,40 @@
         <div id="boardListSection">
           <div class="board-tabs" role="tablist">
             <button type="button" id="tabGeneralBtn" class="tab-btn active">일반 커뮤니티</button>
-            <button type="button" id="tabGameBtn" class="tab-btn">성인 커뮤니티</button>
+            <button type="button" id="tabGameBtn" class="tab-btn">성인 커뮤니티 🔒</button>
           </div>
 
           <h2 id="boardSectionTitle" class="section-title">일반 커뮤니티</h2>
-          <form id="boardForm" class="board-form">
-            <div class="writer-info">
-              작성자: <strong id="currentAuthorName"></strong> ·
-              게시판: <strong id="currentBoardLabel">일반 커뮤니티</strong>
-            </div>
-            <input type="text" id="titleInput" placeholder="제목을 입력하세요" required />
-            <textarea id="contentInput" placeholder="내용을 입력하세요" required></textarea>
-            <input type="file" id="imageInput" accept="image/*,video/*" />
-            <button type="submit" id="submitPostBtn" class="btn-primary">글 올리기</button>
-            <p id="statusText" class="status-text"></p>
-          </form>
 
-          <div id="boardList" class="board-list"></div>
+          <!-- 포인트 부족 시 성인 커뮤니티 잠금 안내 -->
+          <div id="gamePointLockBox" class="lock-box hidden">
+            <h3>🔒 포인트가 있어야 성인 커뮤니티를 열람할 수 있습니다</h3>
+            <p id="gameLockMessage" class="lock-desc">
+              성인 커뮤니티 열람에는 <strong>10 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong id="lockCurrentPoints">0 P</strong>
+            </p>
+            <p class="lock-tip">
+              일반 커뮤니티에 글을 쓰면 <strong>+5 P</strong>, 댓글을 쓰면 <strong>+2 P</strong>가 적립됩니다.
+            </p>
+            <button type="button" id="goGeneralFromLockBtn" class="btn-primary">일반 커뮤니티로 이동</button>
+          </div>
+
+          <!-- 글쓰기 폼 & 목록 (열람 가능할 때만 표시) -->
+          <div id="boardContentArea">
+            <form id="boardForm" class="board-form">
+              <div class="writer-info">
+                작성자: <strong id="currentAuthorName"></strong> ·
+                게시판: <strong id="currentBoardLabel">일반 커뮤니티</strong> ·
+                내 포인트: <strong id="formPointText">0 P</strong>
+              </div>
+              <input type="text" id="titleInput" placeholder="제목을 입력하세요" required />
+              <textarea id="contentInput" placeholder="내용을 입력하세요" required></textarea>
+              <input type="file" id="imageInput" accept="image/*,video/*" />
+              <button type="submit" id="submitPostBtn" class="btn-primary">글 올리기</button>
+              <p id="statusText" class="status-text"></p>
+            </form>
+
+            <div id="boardList" class="board-list"></div>
+          </div>
         </div>
 
         <!-- 게시물 클릭 시 전환되는 상세 + 댓글 뷰 -->
@@ -133,6 +151,16 @@
               <span class="stat-label">미디어 첨부 글</span>
               <strong id="adminMediaCount" class="stat-value">0</strong>
             </div>
+          </div>
+
+          <!-- 관리자 회원 포인트 지급 -->
+          <div class="admin-panel">
+            <div class="admin-panel-head">
+              <h3>회원 포인트 지급 / 관리</h3>
+              <button type="button" id="refreshPointsBtn" class="btn-sub">포인트 목록 새로고침</button>
+            </div>
+            <p id="adminPointStatus" class="status-text"></p>
+            <div id="adminPointList" class="admin-list"></div>
           </div>
 
           <div class="admin-panel">
