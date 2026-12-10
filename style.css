@@ -169,6 +169,12 @@ nav a:hover {
   font-size: 0.9rem;
 }
 
+.file-hint {
+  color: #8b949e;
+  font-size: 0.8rem;
+  margin-top: -6px;
+}
+
 .section-title {
   font-size: 1.3rem;
   margin-bottom: 16px;
@@ -375,6 +381,13 @@ textarea {
   color: #8b949e;
 }
 
+.post-row-media {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
 .post-row-thumb {
   width: 56px;
   height: 56px;
@@ -382,6 +395,19 @@ textarea {
   border-radius: 8px;
   flex-shrink: 0;
   background: #0d1117;
+}
+
+.post-row-count {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(13, 17, 23, 0.85);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .post-row-badge {
@@ -418,6 +444,13 @@ textarea {
   margin-bottom: 14px;
 }
 
+.detail-media-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
 .detail-img,
 .detail-video {
   width: 100%;
@@ -425,7 +458,6 @@ textarea {
   max-height: 520px;
   object-fit: contain;
   border-radius: 10px;
-  margin-bottom: 14px;
   display: block;
   background: #0d1117;
 }

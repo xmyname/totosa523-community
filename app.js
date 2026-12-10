@@ -66,6 +66,7 @@ const currentAuthorName = document.getElementById("currentAuthorName");
 const titleInput = document.getElementById("titleInput");
 const contentInput = document.getElementById("contentInput");
 const imageInput = document.getElementById("imageInput");
+const selectedFilesInfo = document.getElementById("selectedFilesInfo");
 const submitPostBtn = document.getElementById("submitPostBtn");
 const statusText = document.getElementById("statusText");
 const boardList = document.getElementById("boardList");
@@ -202,6 +203,13 @@ goGeneralFromLockBtn.addEventListener("click", () => {
   setActiveBoardTab("general");
 });
 
+imageInput.addEventListener("change", () => {
+  const count = imageInput.files ? imageInput.files.length : 0;
+  selectedFilesInfo.textContent = count > 0
+    ? `선택된 파일 ${count}개`
+    : "사진 또는 동영상을 여러 개 동시에 선택할 수 있습니다.";
+});
+
 function getDisplayName(user) {
   if (!user) return "";
   return (
@@ -224,6 +232,23 @@ function isVideoUrl(url, file) {
   if (!url) return false;
   const cleanUrl = url.split("?")[0].toLowerCase();
   return /\.(mp4|webm|mov|m4v|ogg|ogv)$/.test(cleanUrl);
+}
+
+// 단일 URL 문자열과 JSON 배열 문자열(["url1", "url2"]) 모두 배열로 변환
+function parseMediaUrls(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  const str = String(raw).trim();
+  if (!str) return [];
+  if (str.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    } catch (_e) {
+      // JSON 파싱 실패 시 단일 문자열로 처리
+    }
+  }
+  return [str];
 }
 
 function showBoardListView() {
@@ -409,6 +434,16 @@ async function uploadMedia(file) {
   return data.publicUrl;
 }
 
+async function uploadMultipleMedia(files) {
+  const urls = [];
+  for (let i = 0; i < files.length; i += 1) {
+    statusText.textContent = `미디어 업로드 중... (${i + 1}/${files.length})`;
+    const url = await uploadMedia(files[i]);
+    urls.push(url);
+  }
+  return urls;
+}
+
 async function loadPosts() {
   if (!currentUser) return;
   if (currentBoardType === "game" && !canViewGameCommunity()) {
@@ -436,13 +471,24 @@ async function loadPosts() {
   boardList.innerHTML = posts
     .map((post) => {
       const dateStr = new Date(post.created_at).toLocaleString("ko-KR");
-      const hasVideo = isVideoUrl(post.image_url);
+      const mediaUrls = parseMediaUrls(post.image_url);
       let mediaPreview = "";
 
-      if (post.image_url) {
-        mediaPreview = hasVideo
-          ? `<span class="post-row-badge">▶ 동영상</span>`
-          : `<img class="post-row-thumb" src="${escapeHtml(post.image_url)}" alt="${escapeHtml(post.title)}" />`;
+      if (mediaUrls.length > 0) {
+        const firstImage = mediaUrls.find((u) => !isVideoUrl(u));
+        const extraLabel = mediaUrls.length > 1 ? `+${mediaUrls.length - 1}` : "";
+
+        if (firstImage) {
+          mediaPreview = `
+            <div class="post-row-media">
+              <img class="post-row-thumb" src="${escapeHtml(firstImage)}" alt="${escapeHtml(post.title)}" />
+              ${extraLabel ? `<span class="post-row-count">${extraLabel}</span>` : ""}
+            </div>
+          `;
+        } else {
+          const videoText = mediaUrls.length > 1 ? `▶ 동영상 ${mediaUrls.length}개` : "▶ 동영상";
+          mediaPreview = `<span class="post-row-badge">${videoText}</span>`;
+        }
       }
 
       return `
@@ -490,14 +536,19 @@ window.openPostDetail = async function (postId) {
 
   const dateStr = new Date(post.created_at).toLocaleString("ko-KR");
   const canDelete = currentUser && (currentUser.id === post.user_id || isAdminUser());
-  const hasVideo = isVideoUrl(post.image_url);
   const boardBadge = getBoardLabel(post.board_type || "general");
+  const mediaUrls = parseMediaUrls(post.image_url);
 
   let mediaHtml = "";
-  if (post.image_url) {
-    mediaHtml = hasVideo
-      ? `<video class="detail-video" src="${escapeHtml(post.image_url)}" controls playsinline preload="metadata"></video>`
-      : `<img class="detail-img" src="${escapeHtml(post.image_url)}" alt="${escapeHtml(post.title)}" />`;
+  if (mediaUrls.length > 0) {
+    const itemsHtml = mediaUrls
+      .map((url) =>
+        isVideoUrl(url)
+          ? `<video class="detail-video" src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
+          : `<img class="detail-img" src="${escapeHtml(url)}" alt="${escapeHtml(post.title)}" />`
+      )
+      .join("");
+    mediaHtml = `<div class="detail-media-list">${itemsHtml}</div>`;
   }
 
   detailActions.innerHTML = canDelete
@@ -649,7 +700,7 @@ async function loadAdminDashboard() {
 
   const posts = postsRes.data || [];
   const comments = commentsRes.data || [];
-  const mediaPostsCount = posts.filter((p) => Boolean(p.image_url)).length;
+  const mediaPostsCount = posts.filter((p) => parseMediaUrls(p.image_url).length > 0).length;
 
   adminPostCount.textContent = String(posts.length);
   adminCommentCount.textContent = String(comments.length);
@@ -663,9 +714,8 @@ async function loadAdminDashboard() {
       .map((post) => {
         const dateStr = new Date(post.created_at).toLocaleString("ko-KR");
         const boardBadge = getBoardLabel(post.board_type || "general");
-        const mediaTag = post.image_url
-          ? (isVideoUrl(post.image_url) ? " · 동영상" : " · 이미지")
-          : "";
+        const mediaUrls = parseMediaUrls(post.image_url);
+        const mediaTag = mediaUrls.length > 0 ? ` · 미디어 ${mediaUrls.length}개` : "";
 
         return `
           <div class="admin-row">
@@ -729,7 +779,9 @@ commentForm.addEventListener("submit", async (e) => {
     await addPointsToUser(currentUser.id, authorName, COMMENT_REWARD_POINTS);
 
     commentInput.value = "";
-    commentStatus.textContent = `댓글 등록 완료! (+${COMMENT_REWARD_POINTS} P)`;
+    commentStatus.textContent = COMMENT_REWARD_POINTS > 0
+      ? `댓글 등록 완료! (+${COMMENT_REWARD_POINTS} P)`
+      : "댓글 등록 완료!";
     setTimeout(() => (commentStatus.textContent = ""), 2000);
     await loadComments(currentPostId);
   } catch (err) {
@@ -745,17 +797,20 @@ boardForm.addEventListener("submit", async (e) => {
 
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
-  const file = imageInput.files[0];
+  const files = Array.from(imageInput.files || []);
 
   if (!title || !content) return;
 
   submitPostBtn.disabled = true;
-  statusText.textContent = file ? "미디어 업로드 및 등록 중..." : "등록 중...";
+  statusText.textContent = files.length > 0 ? "미디어 업로드 및 등록 중..." : "등록 중...";
 
   try {
-    let imageUrl = null;
-    if (file) {
-      imageUrl = await uploadMedia(file);
+    let imageUrlValue = null;
+    if (files.length === 1) {
+      imageUrlValue = await uploadMedia(files[0]);
+    } else if (files.length > 1) {
+      const urls = await uploadMultipleMedia(files);
+      imageUrlValue = JSON.stringify(urls);
     }
 
     const authorName = getDisplayName(currentUser);
@@ -764,7 +819,7 @@ boardForm.addEventListener("submit", async (e) => {
       author: authorName,
       title,
       content,
-      image_url: imageUrl,
+      image_url: imageUrlValue,
       board_type: currentBoardType
     });
 
@@ -775,7 +830,10 @@ boardForm.addEventListener("submit", async (e) => {
     titleInput.value = "";
     contentInput.value = "";
     imageInput.value = "";
-    statusText.textContent = `등록 완료! (+${POST_REWARD_POINTS} P)`;
+    selectedFilesInfo.textContent = "사진 또는 동영상을 여러 개 동시에 선택할 수 있습니다.";
+    statusText.textContent = POST_REWARD_POINTS > 0
+      ? `등록 완료! (+${POST_REWARD_POINTS} P)`
+      : "등록 완료!";
     setTimeout(() => (statusText.textContent = ""), 2000);
     await loadPosts();
   } catch (err) {
