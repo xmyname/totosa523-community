@@ -70,10 +70,13 @@
             <span>💬</span> 일반 커뮤니티
           </button>
           <button type="button" class="side-link" data-route="game">
-            <span>🔒</span> 성인 커뮤니티 <em id="sideLockTag" class="mini-pill">10P</em>
+            <span>🔒</span> 성인 커뮤니티 <em id="sideLockTag" class="mini-pill">1000P</em>
           </button>
           <button type="button" class="side-link" data-route="gallery">
             <span>🎞️</span> 미디어 갤러리
+          </button>
+          <button type="button" class="side-link" data-route="arcade">
+            <span>🎮</span> 포인트 게임
           </button>
           <button type="button" class="side-link" data-route="ranking">
             <span>🏆</span> 포인트 랭킹
@@ -110,7 +113,7 @@
         <!-- 공지 배너 -->
         <div id="noticeBanner" class="notice-banner">
           <span class="notice-badge">NOTICE</span>
-          <p id="noticeText">TOTOSA523 초대규모 허브에 오신 것을 환영합니다. 다중 사진/동영상 업로드와 랭킹 시스템이 활성화되었습니다.</p>
+          <p id="noticeText">TOTOSA523 초대규모 허브에 오신 것을 환영합니다. 다중 사진/동영상 업로드와 포인트 아케이드가 활성화되었습니다.</p>
         </div>
 
         <!-- ROUTE 1 & 2 & 3: 피드 / 일반 / 성인 커뮤니티 -->
@@ -132,7 +135,7 @@
             <div>
               <h3>포인트가 있어야 성인 커뮤니티를 열람할 수 있습니다</h3>
               <p id="gameLockMessage" class="lock-desc">
-                성인 커뮤니티 열람에는 <strong>10 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong id="lockCurrentPoints">0 P</strong>
+                성인 커뮤니티 진입에는 <strong>1000 포인트</strong> 이상이 필요하며, 게시글 열람 시마다 <strong>-10 P</strong>가 차감됩니다. 현재 보유 포인트: <strong id="lockCurrentPoints">0 P</strong>
               </p>
               <p class="lock-tip">포인트 관련은 <strong>관리자</strong>에게 <strong>문의</strong>바람</p>
             </div>
@@ -140,7 +143,7 @@
           </div>
 
           <div id="boardContentArea">
-            <!-- 글쓰기 컴포저 (접이식) -->
+            <!-- 글쓰기 컴포저 -->
             <form id="boardForm" class="board-form hidden">
               <div class="composer-top">
                 <div class="writer-info">
@@ -242,7 +245,60 @@
           <div id="dynamicGalleryGrid" class="media-wall"></div>
         </section>
 
-        <!-- ROUTE 6: 포인트 랭킹 -->
+        <!-- ROUTE 6: 포인트 게임 -->
+        <section id="routeArcade" class="route-view hidden">
+          <div class="hero-banner">
+            <div>
+              <span class="tag">POINT ARCADE</span>
+              <h1>포인트 게임</h1>
+              <p>보유 포인트로 미니게임을 즐기고 포인트를 불려보세요.</p>
+            </div>
+            <div class="point-badge" id="arcadePointBadge">0 P</div>
+          </div>
+
+          <div class="grid">
+            <article class="card arcade-card">
+              <div class="card-body">
+                <div class="card-badge">DAILY BONUS</div>
+                <h2>🎁 럭키 포인트 박스</h2>
+                <p class="auth-desc">하루 한 번 랜덤 포인트(+50 ~ +200 P)를 획득합니다.</p>
+                <button type="button" id="claimDailyBtn" class="btn-primary" style="margin-top:12px; width:100%;">박스 열기</button>
+                <p id="dailyStatus" class="status-text"></p>
+              </div>
+            </article>
+
+            <article class="card arcade-card">
+              <div class="card-body">
+                <div class="card-badge">2X PAYOUT</div>
+                <h2>🪙 코인 플립</h2>
+                <p class="auth-desc">앞면/뒷면을 맞추면 베팅액의 2배를 얻습니다.</p>
+                <input type="number" id="coinBetInput" value="50" min="10" step="10" placeholder="베팅 포인트" style="margin-top:10px;" />
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn-primary" onclick="playCoinFlip('앞')">앞면</button>
+                  <button type="button" class="btn-sub" onclick="playCoinFlip('뒤')">뒷면</button>
+                </div>
+                <p id="coinStatus" class="status-text"></p>
+              </div>
+            </article>
+
+            <article class="card arcade-card">
+              <div class="card-body">
+                <div class="card-badge">DICE DUEL</div>
+                <h2>🎲 하이 / 로우 주사위</h2>
+                <p class="auth-desc">현재 주사위보다 높을지(HIGH) 낮을지(LOW) 맞춰보세요.</p>
+                <div class="dice-display">현재 주사위: <strong id="currentDiceVal">3</strong></div>
+                <input type="number" id="diceBetInput" value="50" min="10" step="10" placeholder="베팅 포인트" />
+                <div class="btn-row" style="margin-top:10px;">
+                  <button type="button" class="btn-primary" onclick="playDice('high')">HIGH ▲</button>
+                  <button type="button" class="btn-sub" onclick="playDice('low')">LOW ▼</button>
+                </div>
+                <p id="diceStatus" class="status-text"></p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ROUTE 7: 포인트 랭킹 -->
         <section id="routeRanking" class="route-view hidden">
           <div class="hero-banner">
             <div>
@@ -255,7 +311,7 @@
           <div id="rankingList" class="ranking-list"></div>
         </section>
 
-        <!-- ROUTE 7: 내 활동 & 북마크 -->
+        <!-- ROUTE 8: 내 활동 & 북마크 -->
         <section id="routeProfile" class="route-view hidden">
           <div class="hero-banner">
             <div>
@@ -291,7 +347,7 @@
           </div>
         </section>
 
-        <!-- ROUTE 8: 관리자 콘솔 -->
+        <!-- ROUTE 9: 관리자 콘솔 -->
         <section id="routeAdmin" class="route-view hidden">
           <div class="detail-topbar">
             <div>
@@ -356,7 +412,7 @@
           <ul class="rail-list">
             <li>말머리([잡담], [정보], [미디어], [질문])를 활용해 주세요.</li>
             <li>사진·동영상은 여러 장 동시에 업로드 가능합니다.</li>
-            <li>성인 커뮤니티는 포인트 조건 충족 시 열람됩니다.</li>
+            <li>성인 커뮤니티는 1000 P 이상 진입, 열람 시 -10 P 차감됩니다.</li>
           </ul>
         </div>
         <div class="rail-card">

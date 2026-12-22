@@ -637,7 +637,7 @@ textarea {
   color: var(--muted);
 }
 
-/* Detail, Gallery, Ranking, Profile, Admin */
+/* Detail, Gallery, Arcade, Ranking, Profile, Admin */
 .detail-topbar {
   display: flex;
   justify-content: space-between;
@@ -722,6 +722,40 @@ textarea {
 
 .card-body {
   padding: 16px;
+}
+
+.card-badge {
+  color: #818cf8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.arcade-card input[type="number"] {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: #0b0f15;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.dice-display {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #0b0f15;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: 1rem;
+  color: #a5b4fc;
+}
+
+.dice-display strong {
+  font-size: 1.4rem;
+  color: #ffffff;
+  margin-left: 6px;
 }
 
 .media-wall {

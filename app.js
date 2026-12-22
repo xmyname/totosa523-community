@@ -2,7 +2,8 @@ const SUPABASE_URL = "https://ewurltsiqdvxldskzikt.supabase.co/";
 const SUPABASE_ANON_KEY = "sb_publishable_5Ce9CEXYUk1BneQF_txTyQ_ft1Dz-px";
 
 const ADMIN_EMAILS = ["hltlymanyt@gmail.com"];
-const GAME_REQUIRED_POINTS = 10;
+const GAME_REQUIRED_POINTS = 1000;
+const ADULT_POST_VIEW_COST = 10;
 const POST_REWARD_POINTS = 0;
 const COMMENT_REWARD_POINTS = 0;
 
@@ -29,7 +30,6 @@ const signupBtn = document.getElementById("signupBtn");
 const authStatus = document.getElementById("authStatus");
 
 const globalSearchInput = document.getElementById("globalSearchInput");
-const noticeBanner = document.getElementById("noticeBanner");
 const noticeText = document.getElementById("noticeText");
 const noticeInput = document.getElementById("noticeInput");
 const saveNoticeBtn = document.getElementById("saveNoticeBtn");
@@ -73,6 +73,7 @@ const commentCount = document.getElementById("commentCount");
 const commentList = document.getElementById("commentList");
 
 const dynamicGalleryGrid = document.getElementById("dynamicGalleryGrid");
+const arcadePointBadge = document.getElementById("arcadePointBadge");
 const rankingList = document.getElementById("rankingList");
 const railTopPoints = document.getElementById("railTopPoints");
 const refreshRankingBtn = document.getElementById("refreshRankingBtn");
@@ -104,7 +105,7 @@ const lightboxModal = document.getElementById("lightboxModal");
 const lightboxStage = document.getElementById("lightboxStage");
 
 let currentUser = null;
-let currentRoute = "feed"; // feed | general | game | detail | gallery | ranking | profile | admin
+let currentRoute = "feed"; // feed | general | game | detail | gallery | arcade | ranking | profile | admin
 let previousBoardRoute = "feed";
 let currentPostId = null;
 let currentUserPoints = 0;
@@ -113,6 +114,7 @@ let allPostsCache = [];
 let commentCountsMap = {};
 let lightboxItems = [];
 let lightboxIndex = 0;
+let currentDice = Math.floor(Math.random() * 6) + 1;
 
 const STORAGE_KEYS = {
   likes: "t523_likes_v1",
@@ -192,7 +194,6 @@ function parseMediaUrls(raw) {
   return [str];
 }
 
-// 제목에서 [말머리] 분리
 function splitPrefix(title) {
   const match = String(title || "").match(/^\[(잡담|정보|미디어|질문)\]\s*(.*)$/);
   if (match) return { prefix: match[1], cleanTitle: match[2] || title };
@@ -203,8 +204,9 @@ function updatePointUI() {
   const label = isAdminUser() ? `${currentUserPoints} P (ADMIN)` : `${currentUserPoints} P`;
   navPointBadge.textContent = label;
   formPointText.textContent = label;
+  if (arcadePointBadge) arcadePointBadge.textContent = label;
   lockCurrentPoints.textContent = `${currentUserPoints} P`;
-  gameLockMessage.innerHTML = `성인 커뮤니티 열람에는 <strong>${GAME_REQUIRED_POINTS} 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong>${currentUserPoints} P</strong>`;
+  gameLockMessage.innerHTML = `성인 커뮤니티 진입에는 <strong>${GAME_REQUIRED_POINTS} 포인트</strong> 이상이 필요하며, 게시글 열람 시마다 <strong>-${ADULT_POST_VIEW_COST} P</strong>가 차감됩니다. 현재 보유 포인트: <strong>${currentUserPoints} P</strong>`;
   sideLockTag.textContent = canViewGameCommunity() ? "OPEN" : `${GAME_REQUIRED_POINTS}P`;
 }
 
@@ -251,7 +253,6 @@ async function addPointsToUser(userId, username, delta) {
   }
 }
 
-// 멀티 라우트 전환
 function showRoute(route) {
   currentRoute = route;
   sidebar.classList.remove("open");
@@ -278,7 +279,7 @@ function showRoute(route) {
     } else {
       routeTag.textContent = "ADULT / VIP";
       routeTitle.textContent = "성인 커뮤니티";
-      routeDesc.textContent = "포인트 조건을 충족한 멤버 전용 공간입니다.";
+      routeDesc.textContent = "1000 P 이상 진입 가능 · 게시글 열람 시 -10 P 차감";
     }
 
     if (route === "game" && !canViewGameCommunity()) {
@@ -294,6 +295,9 @@ function showRoute(route) {
   } else if (route === "gallery") {
     document.getElementById("routeGallery").classList.remove("hidden");
     renderGalleryWall();
+  } else if (route === "arcade") {
+    document.getElementById("routeArcade").classList.remove("hidden");
+    updatePointUI();
   } else if (route === "ranking") {
     document.getElementById("routeRanking").classList.remove("hidden");
     loadRanking();
@@ -338,7 +342,6 @@ document.querySelectorAll("#prefixFilterGroup .chip").forEach((chip) => {
   });
 });
 
-// Upload preview
 imageInput.addEventListener("change", () => {
   const files = Array.from(imageInput.files || []);
   selectedFilesInfo.textContent = files.length
@@ -362,7 +365,6 @@ imageInput.addEventListener("change", () => {
   });
 });
 
-// Lightbox
 window.openLightbox = function (urls, startIndex = 0) {
   lightboxItems = urls;
   lightboxIndex = startIndex;
@@ -390,7 +392,6 @@ function renderLightbox() {
     : `<img src="${escapeHtml(url)}" alt="미리보기" />`;
 }
 
-// Likes & Bookmarks
 window.toggleLike = function (postId) {
   const likes = readJson(STORAGE_KEYS.likes, {});
   likes[postId] = !likes[postId];
@@ -406,7 +407,6 @@ window.toggleBookmark = function (postId) {
   renderFilteredPosts();
 };
 
-// Auth
 async function updateAuthUI(user) {
   currentUser = user;
   if (!user) {
@@ -431,6 +431,8 @@ async function updateAuthUI(user) {
 }
 
 async function initAuth() {
+  const diceEl = document.getElementById("currentDiceVal");
+  if (diceEl) diceEl.textContent = String(currentDice);
   initNotice();
   const { data: { session } } = await sb.auth.getSession();
   await updateAuthUI(session?.user || null);
@@ -576,9 +578,22 @@ window.openPostDetail = async function (postId) {
   const { data: post, error } = await sb.from("posts").select("*").eq("id", postId).single();
   if (error || !post) return alert("게시물을 찾을 수 없습니다.");
 
-  if ((post.board_type || "general") === "game" && !canViewGameCommunity()) {
-    alert(`성인 커뮤니티 게시글 열람에는 ${GAME_REQUIRED_POINTS} 포인트가 필요합니다.`);
-    return showRoute("game");
+  const isAdultPost = (post.board_type || "general") === "game";
+
+  if (isAdultPost && !isAdminUser()) {
+    if (currentUserPoints < GAME_REQUIRED_POINTS) {
+      alert(`성인 커뮤니티 게시글 열람에는 총 ${GAME_REQUIRED_POINTS} 포인트 이상이 필요합니다.`);
+      return showRoute("game");
+    }
+    if (currentUserPoints < ADULT_POST_VIEW_COST) {
+      alert(`포인트가 부족합니다. (열람 비용: ${ADULT_POST_VIEW_COST} P)`);
+      return showRoute("arcade");
+    }
+    const confirmed = confirm(`이 성인 커뮤니티 게시글을 열람하면 ${ADULT_POST_VIEW_COST} P가 차감됩니다. 계속할까요?`);
+    if (!confirmed) return;
+
+    await addPointsToUser(currentUser.id, getDisplayName(currentUser), -ADULT_POST_VIEW_COST);
+    await loadRanking();
   }
 
   currentPostId = postId;
@@ -742,6 +757,68 @@ function renderGalleryWall() {
   });
   dynamicGalleryGrid.innerHTML = tiles.length ? tiles.join("") : `<p class="status-text">아직 업로드된 미디어가 없습니다.</p>`;
 }
+
+// 포인트 게임
+function getTodayKey() {
+  return `t523_daily_${currentUser?.id || "guest"}_${new Date().toISOString().slice(0, 10)}`;
+}
+
+document.getElementById("claimDailyBtn")?.addEventListener("click", async () => {
+  if (!currentUser) return;
+  const statusEl = document.getElementById("dailyStatus");
+  if (localStorage.getItem(getTodayKey())) {
+    statusEl.textContent = "오늘의 럭키 박스는 이미 열었습니다! 내일 다시 오세요.";
+    return;
+  }
+  const reward = (Math.floor(Math.random() * 16) + 5) * 10; // 50 ~ 200 P
+  await addPointsToUser(currentUser.id, getDisplayName(currentUser), reward);
+  localStorage.setItem(getTodayKey(), "1");
+  statusEl.textContent = `축하합니다! +${reward} P 획득!`;
+  await loadRanking();
+});
+
+window.playCoinFlip = async function (choice) {
+  if (!currentUser) return;
+  const bet = Number(document.getElementById("coinBetInput").value);
+  const statusEl = document.getElementById("coinStatus");
+  if (!bet || bet < 10) return (statusEl.textContent = "최소 10 P 이상 베팅하세요.");
+  if (currentUserPoints < bet) return (statusEl.textContent = "보유 포인트가 부족합니다.");
+
+  const result = Math.random() < 0.5 ? "앞" : "뒤";
+  const delta = result === choice ? bet : -bet;
+  await addPointsToUser(currentUser.id, getDisplayName(currentUser), delta);
+  statusEl.textContent = result === choice
+    ? `결과: [${result}] 🎉 승리! +${bet} P 획득`
+    : `결과: [${result}] 😢 패배... -${bet} P 차감`;
+  await loadRanking();
+};
+
+window.playDice = async function (choice) {
+  if (!currentUser) return;
+  const bet = Number(document.getElementById("diceBetInput").value);
+  const statusEl = document.getElementById("diceStatus");
+  const diceEl = document.getElementById("currentDiceVal");
+  if (!bet || bet < 10) return (statusEl.textContent = "최소 10 P 이상 베팅하세요.");
+  if (currentUserPoints < bet) return (statusEl.textContent = "보유 포인트가 부족합니다.");
+
+  const nextDice = Math.floor(Math.random() * 6) + 1;
+  const won =
+    (choice === "high" && nextDice > currentDice) ||
+    (choice === "low" && nextDice < currentDice);
+
+  if (nextDice === currentDice) {
+    statusEl.textContent = `이전: ${currentDice} → 새 주사위: ${nextDice} (무승부! 변동 없음)`;
+  } else {
+    const delta = won ? bet : -bet;
+    await addPointsToUser(currentUser.id, getDisplayName(currentUser), delta);
+    statusEl.textContent = won
+      ? `이전: ${currentDice} → 새 주사위: ${nextDice} 🎉 승리! +${bet} P`
+      : `이전: ${currentDice} → 새 주사위: ${nextDice} 😢 패배... -${bet} P`;
+    await loadRanking();
+  }
+  currentDice = nextDice;
+  if (diceEl) diceEl.textContent = String(currentDice);
+};
 
 async function loadRanking() {
   const { data } = await sb.from("user_points").select("*").order("points", { ascending: false }).limit(20);
