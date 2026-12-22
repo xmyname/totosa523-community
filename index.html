@@ -3,21 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOTOSA523</title>
+  <title>TOTOSA523 · MEGA COMMUNITY</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <!-- 1. 로그인 전 전용 화면 -->
+  <!-- 1. 로그인 게이트 -->
   <section id="authGate" class="auth-gate">
+    <div class="auth-ambient"></div>
     <div class="auth-card">
-      <span class="tag">TOTOSA 523</span>
-      <h1>로그인 후 입장</h1>
+      <div class="brand-row">
+        <span class="brand-mark">T5</span>
+        <div>
+          <span class="tag">TOTOSA 523 NEXUS</span>
+          <h1>커뮤니티 입장</h1>
+        </div>
+      </div>
       <p class="auth-desc">
-        커뮤니티 게시물과 갤러리를 보려면 로그인 또는 회원가입을 진행해 주세요.
+        계정으로 로그인하거나 새 닉네임을 등록해 피드, 갤러리, 랭킹, 포인트 시스템을 이용하세요.
       </p>
 
-      <input type="text" id="usernameInput" placeholder="유저 이름 (회원가입 시 필수, 예: 노무현)" />
+      <input type="text" id="usernameInput" placeholder="유저 이름 (회원가입 시 필수)" />
       <input type="email" id="emailInput" placeholder="이메일 주소" />
       <input type="password" id="passwordInput" placeholder="비밀번호 (6자 이상)" />
 
@@ -29,91 +35,173 @@
     </div>
   </section>
 
-  <!-- 2. 로그인 후 메인 커뮤니티 화면 -->
-  <div id="communityMain" class="hidden">
-    <header>
-      <div class="nav-wrap">
-        <a href="#top" id="logoHomeLink" class="logo">TOTOSA523</a>
-        <nav>
-          <a href="#top" id="navHomeLink">홈</a>
-          <a href="#gallery" id="navGalleryLink">갤러리</a>
-          <a href="#board" id="navBoardLink">게시판</a>
-          <button type="button" id="navAdminBtn" class="btn-admin hidden">관리자</button>
-          <span id="navPointBadge" class="point-badge">0 P</span>
-          <span id="navUserBadge" class="user-badge">유저</span>
-          <button type="button" id="logoutBtn" class="btn-logout">로그아웃</button>
-        </nav>
+  <!-- 2. 메인 앱 셸 -->
+  <div id="communityMain" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="메뉴">☰</button>
+        <a href="#top" id="logoHomeLink" class="logo">
+          <span class="brand-mark sm">T5</span>
+          <span>TOTOSA523</span>
+        </a>
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="search" id="globalSearchInput" placeholder="제목, 내용, 작성자 검색..." />
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="navPointBadge" class="point-badge">0 P</span>
+        <span id="navUserBadge" class="user-badge">유저</span>
+        <button type="button" id="navAdminBtn" class="btn-admin hidden">관리자</button>
+        <button type="button" id="logoutBtn" class="btn-logout">로그아웃</button>
       </div>
     </header>
 
-    <main id="top">
-      <section class="hero">
-        <span class="tag">TOTOSA 523</span>
-        <h1>TOTOSA523 커뮤니티</h1>
-        <p>로그인한 유저 이름으로 글, 사진, 동영상을 공유하는 공간입니다.</p>
-      </section>
-
-      <section id="gallery">
-        <h2 class="section-title">고정 갤러리</h2>
-        <div class="grid">
-          <article class="card">
-            <img src="https://i.pinimg.com/1200x/9d/4b/01/9d4b019458fe46255ed9ed75da82de9d.jpg" alt="갤러리 샘플" />
-            <div class="card-body">
-              <div class="card-badge">01 · All man dream.</div>
-              <h2>S1000RR</h2>
-              <p>모든 남자가 BMW S1000RR을 꿈꾼다.</p>
-            </div>
-          </article>
+    <div class="workspace">
+      <!-- 좌측 멀티 페이지 사이드바 -->
+      <aside id="sidebar" class="sidebar">
+        <div class="nav-group">
+          <div class="nav-group-title">DISCOVER</div>
+          <button type="button" class="side-link active" data-route="feed">
+            <span>⚡</span> 통합 피드
+          </button>
+          <button type="button" class="side-link" data-route="general">
+            <span>💬</span> 일반 커뮤니티
+          </button>
+          <button type="button" class="side-link" data-route="game">
+            <span>🔒</span> 성인 커뮤니티 <em id="sideLockTag" class="mini-pill">10P</em>
+          </button>
+          <button type="button" class="side-link" data-route="gallery">
+            <span>🎞️</span> 미디어 갤러리
+          </button>
+          <button type="button" class="side-link" data-route="ranking">
+            <span>🏆</span> 포인트 랭킹
+          </button>
         </div>
-      </section>
 
-      <section id="board" class="board-section">
-        <!-- 게시판 목록 및 글쓰기 뷰 -->
-        <div id="boardListSection">
-          <div class="board-tabs" role="tablist">
-            <button type="button" id="tabGeneralBtn" class="tab-btn active">일반 커뮤니티</button>
-            <button type="button" id="tabGameBtn" class="tab-btn">성인 커뮤니티 🔒</button>
+        <div class="nav-group">
+          <div class="nav-group-title">PERSONAL</div>
+          <button type="button" class="side-link" data-route="profile">
+            <span>👤</span> 내 활동 · 북마크
+          </button>
+          <button type="button" id="sideAdminLink" class="side-link hidden" data-route="admin">
+            <span>🛡️</span> 관리자 콘솔
+          </button>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">LIVE STATUS</div>
+          <div class="stat-mini-grid">
+            <div>
+              <strong id="sideTotalPosts">0</strong>
+              <span>전체 글</span>
+            </div>
+            <div>
+              <strong id="sideTotalMedia">0</strong>
+              <span>미디어</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 중앙 메인 라우트 영역 -->
+      <main id="top" class="main-content">
+        <!-- 공지 배너 -->
+        <div id="noticeBanner" class="notice-banner">
+          <span class="notice-badge">NOTICE</span>
+          <p id="noticeText">TOTOSA523 초대규모 허브에 오신 것을 환영합니다. 다중 사진/동영상 업로드와 랭킹 시스템이 활성화되었습니다.</p>
+        </div>
+
+        <!-- ROUTE 1 & 2 & 3: 피드 / 일반 / 성인 커뮤니티 -->
+        <section id="routeBoard" class="route-view">
+          <div class="hero-banner">
+            <div>
+              <span class="tag" id="routeTag">NEXUS FEED</span>
+              <h1 id="routeTitle">통합 피드</h1>
+              <p id="routeDesc">실시간 게시글, 다중 미디어, 말머리 필터를 한곳에서 탐색하세요.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" id="openComposerBtn" class="btn-primary">+ 새 글 작성</button>
+            </div>
           </div>
 
-          <h2 id="boardSectionTitle" class="section-title">일반 커뮤니티</h2>
-
-          <!-- 포인트 부족 시 성인 커뮤니티 잠금 안내 -->
+          <!-- 성인 커뮤니티 잠금 게이트 -->
           <div id="gamePointLockBox" class="lock-box hidden">
-            <h3>🔒 포인트가 있어야 성인 커뮤니티를 열람할 수 있습니다</h3>
-            <p id="gameLockMessage" class="lock-desc">
-              성인 커뮤니티 열람에는 <strong>10 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong id="lockCurrentPoints">0 P</strong>
-            </p>
-            <p class="lock-tip">
-              포인트 관련은 <strong>관리자</strong>에게 <strong>문의</strong>바람
-            </p>
-            <button type="button" id="goGeneralFromLockBtn" class="btn-primary">일반 커뮤니티로 이동</button>
+            <div class="lock-icon">🔒</div>
+            <div>
+              <h3>포인트가 있어야 성인 커뮤니티를 열람할 수 있습니다</h3>
+              <p id="gameLockMessage" class="lock-desc">
+                성인 커뮤니티 열람에는 <strong>10 포인트</strong>가 필요합니다. 현재 보유 포인트: <strong id="lockCurrentPoints">0 P</strong>
+              </p>
+              <p class="lock-tip">포인트 관련은 <strong>관리자</strong>에게 <strong>문의</strong>바람</p>
+            </div>
+            <button type="button" id="goGeneralFromLockBtn" class="btn-sub">일반 커뮤니티로 이동</button>
           </div>
 
-          <!-- 글쓰기 폼 & 목록 (열람 가능할 때만 표시) -->
           <div id="boardContentArea">
-            <form id="boardForm" class="board-form">
-              <div class="writer-info">
-                작성자: <strong id="currentAuthorName"></strong> ·
-                게시판: <strong id="currentBoardLabel">일반 커뮤니티</strong> ·
-                내 포인트: <strong id="formPointText">0 P</strong>
+            <!-- 글쓰기 컴포저 (접이식) -->
+            <form id="boardForm" class="board-form hidden">
+              <div class="composer-top">
+                <div class="writer-info">
+                  작성자: <strong id="currentAuthorName"></strong> ·
+                  내 포인트: <strong id="formPointText">0 P</strong>
+                </div>
+                <div class="composer-controls">
+                  <select id="composeBoardSelect" class="select-input">
+                    <option value="general">일반 커뮤니티</option>
+                    <option value="game">성인 커뮤니티</option>
+                  </select>
+                  <select id="composePrefixSelect" class="select-input">
+                    <option value="잡담">[잡담]</option>
+                    <option value="정보">[정보]</option>
+                    <option value="미디어">[미디어]</option>
+                    <option value="질문">[질문]</option>
+                  </select>
+                </div>
               </div>
+
               <input type="text" id="titleInput" placeholder="제목을 입력하세요" required />
               <textarea id="contentInput" placeholder="내용을 입력하세요" required></textarea>
-              <input type="file" id="imageInput" accept="image/*,video/*" multiple />
-              <p id="selectedFilesInfo" class="file-hint">사진 또는 동영상을 여러 개 동시에 선택할 수 있습니다.</p>
-              <button type="submit" id="submitPostBtn" class="btn-primary">글 올리기</button>
+
+              <div class="upload-dropzone">
+                <input type="file" id="imageInput" accept="image/*,video/*" multiple />
+                <p id="selectedFilesInfo" class="file-hint">사진 또는 동영상을 여러 개 동시에 선택할 수 있습니다.</p>
+                <div id="uploadPreviewGrid" class="preview-grid"></div>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" id="submitPostBtn" class="btn-primary">글 올리기</button>
+                <button type="button" id="cancelComposerBtn" class="btn-sub">닫기</button>
+              </div>
               <p id="statusText" class="status-text"></p>
             </form>
 
+            <!-- 필터 & 정렬 툴바 -->
+            <div class="filter-bar">
+              <div class="chip-group" id="prefixFilterGroup">
+                <button type="button" class="chip active" data-prefix="ALL">전체</button>
+                <button type="button" class="chip" data-prefix="잡담">잡담</button>
+                <button type="button" class="chip" data-prefix="정보">정보</button>
+                <button type="button" class="chip" data-prefix="미디어">미디어</button>
+                <button type="button" class="chip" data-prefix="질문">질문</button>
+              </div>
+              <select id="sortSelect" class="select-input">
+                <option value="latest">최신순</option>
+                <option value="comments">댓글 많은순</option>
+                <option value="likes">추천 많은순</option>
+              </select>
+            </div>
+
             <div id="boardList" class="board-list"></div>
           </div>
-        </div>
+        </section>
 
-        <!-- 게시물 클릭 시 전환되는 상세 + 댓글 뷰 -->
-        <div id="postDetailSection" class="hidden">
+        <!-- ROUTE 4: 상세 + 댓글 -->
+        <section id="routeDetail" class="route-view hidden">
           <div class="detail-topbar">
-            <button type="button" id="backToListBtn" class="btn-sub">← 목록으로 돌아가기</button>
-            <div id="detailActions"></div>
+            <button type="button" id="backToListBtn" class="btn-sub">← 피드로 돌아가기</button>
+            <div id="detailActions" class="btn-row"></div>
           </div>
 
           <article id="detailPostCard" class="detail-card"></article>
@@ -127,16 +215,90 @@
             <p id="commentStatus" class="status-text"></p>
             <div id="commentList" class="comment-list"></div>
           </div>
-        </div>
+        </section>
 
-        <!-- 관리자 전용 페이지 -->
-        <div id="adminSection" class="hidden">
+        <!-- ROUTE 5: 미디어 갤러리 -->
+        <section id="routeGallery" class="route-view hidden">
+          <div class="hero-banner">
+            <div>
+              <span class="tag">MEDIA HUB</span>
+              <h1>미디어 갤러리</h1>
+              <p>고정 쇼케이스와 게시글에 업로드된 사진·동영상을 한눈에 봅니다.</p>
+            </div>
+          </div>
+
+          <div class="grid">
+            <article class="card">
+              <img src="https://i.pinimg.com/1200x/9d/4b/01/9d4b019458fe46255ed9ed75da82de9d.jpg" alt="갤러리 샘플" />
+              <div class="card-body">
+                <div class="card-badge">FEATURED · 01</div>
+                <h2>BMW S1000RR</h2>
+                <p>모든 남자가 꿈꾸는 시그니처 쇼케이스 카드.</p>
+              </div>
+            </article>
+          </div>
+
+          <h2 class="section-title">업로드된 커뮤니티 미디어</h2>
+          <div id="dynamicGalleryGrid" class="media-wall"></div>
+        </section>
+
+        <!-- ROUTE 6: 포인트 랭킹 -->
+        <section id="routeRanking" class="route-view hidden">
+          <div class="hero-banner">
+            <div>
+              <span class="tag">LEADERBOARD</span>
+              <h1>포인트 랭킹</h1>
+              <p>보유 포인트 기준 상위 멤버 현황입니다.</p>
+            </div>
+            <button type="button" id="refreshRankingBtn" class="btn-sub">새로고침</button>
+          </div>
+          <div id="rankingList" class="ranking-list"></div>
+        </section>
+
+        <!-- ROUTE 7: 내 활동 & 북마크 -->
+        <section id="routeProfile" class="route-view hidden">
+          <div class="hero-banner">
+            <div>
+              <span class="tag">MY STUDIO</span>
+              <h1 id="profileTitle">내 활동</h1>
+              <p id="profileSubtitle">작성한 글과 저장한 북마크를 관리합니다.</p>
+            </div>
+          </div>
+
+          <div class="admin-stats">
+            <div class="stat-card">
+              <span class="stat-label">내 포인트</span>
+              <strong id="profilePoints" class="stat-value">0 P</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">내 게시글</span>
+              <strong id="profilePostCount" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">북마크</span>
+              <strong id="profileBookmarkCount" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>북마크한 글</h3></div>
+            <div id="bookmarkedPostList" class="admin-list"></div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>내가 쓴 글</h3></div>
+            <div id="myPostList" class="admin-list"></div>
+          </div>
+        </section>
+
+        <!-- ROUTE 8: 관리자 콘솔 -->
+        <section id="routeAdmin" class="route-view hidden">
           <div class="detail-topbar">
             <div>
               <span class="tag">ADMIN CONSOLE</span>
-              <h2 class="section-title" style="margin-top: 6px; margin-bottom: 0;">관리자 전용 페이지</h2>
+              <h2 class="section-title" style="margin-top:6px; margin-bottom:0;">관리자 전용 페이지</h2>
             </div>
-            <button type="button" id="adminBackToBoardBtn" class="btn-sub">← 게시판으로 돌아가기</button>
+            <button type="button" id="adminBackToBoardBtn" class="btn-sub">← 피드로 돌아가기</button>
           </div>
 
           <div class="admin-stats">
@@ -154,11 +316,18 @@
             </div>
           </div>
 
-          <!-- 관리자 회원 포인트 지급 -->
+          <div class="admin-panel">
+            <div class="admin-panel-head"><h3>상단 공지 배너 설정</h3></div>
+            <div class="comment-form">
+              <input type="text" id="noticeInput" placeholder="공지 문구를 입력하세요..." />
+              <button type="button" id="saveNoticeBtn" class="btn-primary">공지 저장</button>
+            </div>
+          </div>
+
           <div class="admin-panel">
             <div class="admin-panel-head">
               <h3>회원 포인트 지급 / 관리</h3>
-              <button type="button" id="refreshPointsBtn" class="btn-sub">포인트 목록 새로고침</button>
+              <button type="button" id="refreshPointsBtn" class="btn-sub">새로고침</button>
             </div>
             <p id="adminPointStatus" class="status-text"></p>
             <div id="adminPointList" class="admin-list"></div>
@@ -174,14 +343,36 @@
           </div>
 
           <div class="admin-panel">
-            <div class="admin-panel-head">
-              <h3>최근 댓글 관리</h3>
-            </div>
+            <div class="admin-panel-head"><h3>최근 댓글 관리</h3></div>
             <div id="adminCommentList" class="admin-list"></div>
           </div>
+        </section>
+      </main>
+
+      <!-- 우측 트렌드/위젯 패널 -->
+      <aside class="right-rail">
+        <div class="rail-card">
+          <h3>🔥 커뮤니티 규칙</h3>
+          <ul class="rail-list">
+            <li>말머리([잡담], [정보], [미디어], [질문])를 활용해 주세요.</li>
+            <li>사진·동영상은 여러 장 동시에 업로드 가능합니다.</li>
+            <li>성인 커뮤니티는 포인트 조건 충족 시 열람됩니다.</li>
+          </ul>
         </div>
-      </section>
-    </main>
+        <div class="rail-card">
+          <h3>🏆 TOP 3 포인트</h3>
+          <div id="railTopPoints" class="rail-ranks"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 라이트박스 모달 -->
+  <div id="lightboxModal" class="lightbox hidden" onclick="closeLightbox(event)">
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button type="button" class="lightbox-nav prev" onclick="stepLightbox(-1)">‹</button>
+    <div id="lightboxStage" class="lightbox-stage"></div>
+    <button type="button" class="lightbox-nav next" onclick="stepLightbox(1)">›</button>
   </div>
 
   <script src="app.js"></script>
